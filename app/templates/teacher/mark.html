@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Mark Attendance - Smart Attendance Manager{% endblock %}
+
+{% block content %}
+<div class="attendance-marking-section" style="display: flex; flex-direction: column; gap: var(--space-4);">
+    <!-- Configuration panel -->
+    <div class="action-bar glass" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4) var(--space-5);">
+        <div class="marking-config" style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+            <div class="form-group" style="margin-bottom: 0; min-width: 220px;">
+                <label for="marking-subject-select" class="form-label" style="display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i> Subject Course
+                </label>
+                <select id="marking-subject-select" class="form-control" required>
+                    <option value="">Select Subject</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; min-width: 160px;">
+                <label for="marking-date" class="form-label" style="display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Class Date
+                </label>
+                <input type="date" id="marking-date" class="form-control" required>
+            </div>
+        </div>
+        <div class="bulk-upload-trigger">
+            <button id="trigger-bulk-modal" class="btn btn-secondary">
+                <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Bulk CSV Upload
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Mode Indicator Banner -->
+    <div id="edit-mode-banner" class="badge badge-warning hidden" style="display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600; width: 100%;">
+        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> EDIT MODE: Attendance already marked for this date. Saving will update existing records.
+    </div>
+
+    <!-- Attendance Summary Card -->
+    <div id="attendance-summary-banner" class="glass hidden" style="padding: var(--space-3) var(--space-5); display: flex; gap: var(--space-5); align-items: center; border-radius: var(--radius-md); flex-wrap: wrap; border-left: 4px solid var(--color-info);">
+        <span class="summary-item" style="font-weight: 600; color: var(--color-text-secondary);">Roster Status:</span>
+        <span class="summary-item" style="display: flex; align-items: center; gap: 6px; font-weight: 600;">
+            <i class="fa-solid fa-circle-check" style="color: var(--color-success);" aria-hidden="true"></i> 
+            <span id="summary-present-count">0</span> Present
+        </span>
+        <span class="summary-item" style="display: flex; align-items: center; gap: 6px; font-weight: 600;">
+            <i class="fa-solid fa-circle-xmark" style="color: var(--color-danger);" aria-hidden="true"></i> 
+            <span id="summary-absent-count">0</span> Absent
+        </span>
+        <span class="summary-item" style="display: flex; align-items: center; gap: 6px; font-weight: 600;">
+            <i class="fa-solid fa-circle-exclamation" style="color: var(--color-warning);" aria-hidden="true"></i> 
+            <span id="summary-leave-count">0</span> Leave
+        </span>
+    </div>
+
+    <!-- Attendance Grid -->
+    <div class="section-container glass" style="padding: var(--space-5); border-radius: var(--radius-md);">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-3); margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-3);">
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                <h3 id="marking-subject-title" style="margin-bottom: 0;">Roster List</h3>
+                <span class="badge badge-neutral" id="roster-count-badge">0 Students</span>
+            </div>
+            
+            <div id="bulk-marking-actions" class="hidden" style="display: flex; gap: var(--space-2);">
+                <button type="button" id="mark-all-present-btn" class="btn btn-success btn-sm">
+                    <i class="fa-solid fa-check-double" aria-hidden="true"></i> Mark All Present
+                </button>
+                <button type="button" id="mark-all-absent-btn" class="btn btn-danger btn-sm">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> Mark All Absent
+                </button>
+            </div>
+        </div>
+
+        <form id="attendance-grid-form">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 25%;">Roll Number</th>
+                            <th scope="col" style="width: 45%;">Student Name</th>
+                            <th scope="col" class="text-center" style="width: 30%; text-align: center;">Status Selection</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-roster-body">
+                        <tr>
+                            <td colspan="3" class="text-center text-muted" style="padding: var(--space-5);">
+                                <i class="fa-solid fa-book-open" style="font-size: 2rem; color: var(--color-border); margin-bottom: var(--space-2); display: block;" aria-hidden="true"></i>
+                                Please select a subject course to view the roster list.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-actions-footer" style="display: flex; justify-content: flex-end; margin-top: var(--space-4); border-top: 1px solid var(--color-border); padding-top: var(--space-4);">
+                <button type="submit" class="btn btn-primary" id="save-attendance-btn" disabled>
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Attendance
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bulk CSV Upload Modal -->
+    <div id="bulk-upload-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-upload-modal-title">
+        <div class="modal-content glass" style="max-width: 550px; border-radius: var(--radius-md);">
+            <div class="modal-header">
+                <h3 id="bulk-upload-modal-title"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Bulk CSV Attendance</h3>
+                <button class="modal-close" id="bulk-modal-close" aria-label="Close Modal">&times;</button>
+            </div>
+            <form id="bulk-upload-form" enctype="multipart/form-data">
+                <p class="form-info" style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: var(--space-3);">
+                    Upload a CSV file containing attendance records. The system will perform an all-or-nothing transaction. Duplicate records for the same student on the same date will be updated.
+                </p>
+                
+                <div class="csv-template-box" style="margin-bottom: var(--space-4);">
+                    <h5 style="font-size: 0.85rem; color: var(--color-text-primary); margin-bottom: var(--space-2);">Expected CSV Columns:</h5>
+                    <code style="display: block; background: rgba(0,0,0,0.3); padding: var(--space-2); border-radius: var(--radius-sm); color: var(--color-info); margin-bottom: var(--space-2);">roll_number, date, status</code>
+                    <p style="margin-top: var(--space-1); font-size: 0.75rem; color: var(--color-text-secondary);">
+                        Status options: <b>PRESENT</b>, <b>ABSENT</b>, or <b>LEAVE</b>. Date format: <b>YYYY-MM-DD</b>.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="bulk-csv-file" class="form-label">Select CSV File</label>
+                    <input type="file" id="bulk-csv-file" accept=".csv" required class="form-control">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="bulk-modal-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload & Process</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const subjectId = {{ subject_id }};
+        if (typeof initAttendanceMarking === 'function') {
+            initAttendanceMarking(subjectId);
+        }
+    });
+</script>
+{% endblock %}

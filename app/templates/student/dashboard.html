@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Student Portal{% endblock %}
+
+{% block content %}
+<div class="student-dashboard" style="display: flex; flex-direction: column; gap: var(--space-5);">
+    <!-- Welcome Greeting & Header -->
+    <div class="welcome-section glass" style="padding: var(--space-5); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
+        <div>
+            <h2 id="student-welcome-banner" style="font-size: 1.8rem; font-weight: 700; color: var(--color-text-primary);">Hello, student!</h2>
+            <p style="color: var(--color-text-secondary); margin-top: var(--space-1);">Here is your attendance summary and academic status.</p>
+        </div>
+        <div>
+            <button id="student-download-report-btn" class="btn btn-success">
+                <i class="fa-solid fa-file-excel"></i> Download My Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Student Metadata Card -->
+    <div class="glass student-info-card" style="padding: var(--space-5); border-radius: var(--radius-md);">
+        <div class="info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4);">
+            <div class="info-item">
+                <span class="info-label" style="font-size: 0.8rem; color: var(--color-text-secondary); font-weight: 500;">Name</span>
+                <span class="info-value" id="student-name-val" style="font-size: 1.1rem; font-weight: 600; color: var(--color-text-primary);">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label" style="font-size: 0.8rem; color: var(--color-text-secondary); font-weight: 500;">Roll Number</span>
+                <span class="info-value" id="student-roll-val" style="font-size: 1.1rem; font-weight: 600; color: var(--color-text-primary);">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label" style="font-size: 0.8rem; color: var(--color-text-secondary); font-weight: 500;">Semester</span>
+                <span class="info-value" id="student-semester-val" style="font-size: 1.1rem; font-weight: 600; color: var(--color-text-primary);">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label" style="font-size: 0.8rem; color: var(--color-text-secondary); font-weight: 500;">Department</span>
+                <span class="info-value" id="student-dept-val" style="font-size: 1.1rem; font-weight: 600; color: var(--color-text-primary);">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row of 3 Stat Cards -->
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4);">
+        <div class="stat-card glass">
+            <div class="stat-card-icon">
+                <i class="fa-solid fa-percent" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="student-overall-attendance">-</h3>
+                <p class="stat-label">Overall Attendance</p>
+            </div>
+        </div>
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-success), var(--color-info));">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="student-subjects-count">-</h3>
+                <p class="stat-label">Subjects Enrolled</p>
+            </div>
+        </div>
+        <div class="stat-card glass" id="student-at-risk-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-danger), var(--color-warning));">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="student-at-risk-count">-</h3>
+                <p class="stat-label">At-Risk Subjects</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recovery Calculator Section -->
+    <div class="calculator-section">
+        <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-3);"><i class="fa-solid fa-calculator"></i> Attendance Recovery Calculator</h3>
+        <div class="subjects-grid" id="student-subjects-grid">
+            <!-- Populated dynamically via JS -->
+            <p>Loading recovery data...</p>
+        </div>
+    </div>
+
+    <!-- Subject-wise Attendance Breakdown Table Section -->
+    <div class="section-container glass" style="padding: var(--space-5); border-radius: var(--radius-md);">
+        <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-4);"><i class="fa-solid fa-table"></i> Subject-wise Attendance Breakdown</h3>
+        <div class="table-wrapper">
+            <table class="data-table data-table-striped" id="student-breakdown-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject Code</th>
+                        <th scope="col">Subject Name</th>
+                        <th scope="col">Present Days</th>
+                        <th scope="col">Absent Days</th>
+                        <th scope="col">Leave Days</th>
+                        <th scope="col">Total Classes</th>
+                        <th scope="col">Attendance %</th>
+                    </tr>
+                </thead>
+                <tbody id="student-breakdown-body">
+                    <tr>
+                        <td colspan="7" class="text-center">Loading breakdown details...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof initStudentDashboard === 'function') {
+            initStudentDashboard();
+        }
+    });
+</script>
+{% endblock %}

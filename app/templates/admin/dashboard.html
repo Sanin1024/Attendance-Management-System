@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard" style="display: flex; flex-direction: column; gap: var(--space-5);">
+    <!-- Stats Cards Grid (Section 3.2) -->
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4);">
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-accent), var(--color-info));">
+                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="stat-total-students">-</h3>
+                <p class="stat-label">Total Students</p>
+            </div>
+        </div>
+
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-success), var(--color-info));">
+                <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="stat-total-teachers">-</h3>
+                <p class="stat-label">Total Teachers</p>
+            </div>
+        </div>
+
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6);">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="stat-total-subjects">-</h3>
+                <p class="stat-label">Total Subjects</p>
+            </div>
+        </div>
+
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-warning), var(--color-danger));">
+                <i class="fa-solid fa-percent" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="stat-overall-attendance">-</h3>
+                <p class="stat-label">Overall Attendance</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Widgets Section -->
+    <div class="dashboard-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); align-items: start;">
+        <!-- Left Side: Analytics Charts -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-5);">
+            <!-- Department Attendance Stats Card -->
+            <div class="section-container glass" style="padding: var(--space-5); border-radius: var(--radius-md);">
+                <div class="section-header" style="border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-4);">
+                    <h3 style="font-size: 1.1rem; font-weight: 600;"><i class="fa-solid fa-chart-bar" aria-hidden="true"></i> Department Attendance Statistics</h3>
+                </div>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="dept-stats-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Monthly Trend Line Chart (Section 3.2 & 9.3) -->
+            <div class="section-container glass" style="padding: var(--space-5); border-radius: var(--radius-md);">
+                <div class="section-header" style="border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-4);">
+                    <h3 style="font-size: 1.1rem; font-weight: 600;"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Monthly Trend (Overall last 6 months)</h3>
+                </div>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="overall-trend-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: At Risk widget -->
+        <div class="section-container glass" style="padding: var(--space-5); border-radius: var(--radius-md); height: 100%; min-height: 590px;">
+            <div class="section-header" style="border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-4);">
+                <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> At Risk Departments</h3>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--color-text-secondary); margin-bottom: var(--space-3);">Departments list with students below 75% attendance threshold.</p>
+            <div class="below-threshold-list" id="below-threshold-widget" style="display: flex; flex-direction: column; gap: var(--space-2);">
+                <div class="text-center text-muted">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Logs Section -->
+    <div class="section-container glass" style="padding: var(--space-5); border-radius: var(--radius-md);">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-3); margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-3);">
+            <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0;"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> System Audit Log</h3>
+            <div class="header-filters" style="display: flex; gap: 10px; align-items: center;">
+                <select id="audit-filter-action" class="form-control" style="height: 34px; padding: 4px 12px; font-size: 0.85rem; min-width: 150px;">
+                    <option value="">All Actions</option>
+                    <option value="LOGIN_SUCCESS">Login Success</option>
+                    <option value="LOGIN_FAILURE">Login Failure</option>
+                    <option value="CREATE_USER">Create User</option>
+                    <option value="UPDATE_USER">Update User</option>
+                    <option value="DELETE_USER">Delete User</option>
+                    <option value="CREATE_ATTENDANCE">Mark Attendance</option>
+                    <option value="UPDATE_ATTENDANCE">Edit Attendance</option>
+                    <option value="EXPORT_EXCEL">Export Excel</option>
+                    <option value="EXPORT_PDF">Export PDF</option>
+                </select>
+                <button id="refresh-audit-btn" class="btn btn-secondary btn-sm" style="min-height: 34px; display: inline-flex; align-items: center;"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Refresh</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table" id="audit-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Timestamp</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Target Record</th>
+                        <th scope="col">IP Address</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                </thead>
+                <tbody id="audit-table-body">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted" style="padding: var(--space-5);">Loading audit logs...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-container" style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-4); border-top: 1px solid var(--color-border); padding-top: var(--space-3);">
+            <span class="pagination-info" id="audit-pagination-info" style="font-size: 0.85rem; color: var(--color-text-secondary);">Showing page 1 of 1</span>
+            <div class="pagination-buttons" style="display: flex; gap: 8px;">
+                <button id="audit-prev-btn" class="btn btn-secondary btn-sm" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Prev</button>
+                <button id="audit-next-btn" class="btn btn-secondary btn-sm" disabled>Next <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof initAdminDashboard === 'function') {
+            initAdminDashboard();
+        }
+    });
+</script>
+{% endblock %}

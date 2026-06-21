@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Reports - Smart Attendance Manager{% endblock %}
+
+{% block content %}
+<div class="reports-section" style="display: flex; flex-direction: column; gap: var(--space-4);">
+    <!-- Filters Row -->
+    <div class="action-bar glass" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4) var(--space-5);">
+        <div class="filters-row" style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+            <div class="form-group" style="margin-bottom: 0; min-width: 220px;">
+                <label for="report-subject-select" class="form-label" style="display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i> Subject Course
+                </label>
+                <select id="report-subject-select" class="form-control">
+                    <option value="">Select Subject</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
+                <label for="report-start-date" class="form-label" style="display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Start Date
+                </label>
+                <input type="date" id="report-start-date" class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
+                <label for="report-end-date" class="form-label" style="display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-calendar-day" aria-hidden="true"></i> End Date
+                </label>
+                <input type="date" id="report-end-date" class="form-control">
+            </div>
+        </div>
+        <div class="export-buttons hidden" id="report-actions-row" style="display: flex; gap: var(--space-2);">
+            <button id="btn-export-excel" class="btn btn-success">
+                <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Export Excel
+            </button>
+            <button id="btn-export-pdf" class="btn btn-danger">
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Export PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Tabbed container -->
+    <div class="section-container glass hidden" id="report-tabs-container" style="padding: var(--space-5); border-radius: var(--radius-md);">
+        <div class="tabs-header" style="display: flex; border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-4);">
+            <button class="tab-btn active" id="tab-btn-summary">Roster Summary</button>
+            <button class="tab-btn" id="tab-btn-predictions">Attendance Predictions</button>
+        </div>
+
+        <!-- Tab 1: Summary Table -->
+        <div class="tab-content" id="tab-summary">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Roll Number</th>
+                            <th scope="col">Student Name</th>
+                            <th scope="col">Present</th>
+                            <th scope="col">Absent</th>
+                            <th scope="col">Leave</th>
+                            <th scope="col">Total Classes</th>
+                            <th scope="col">Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-table-body">
+                        <!-- Data populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- At-Risk Students Summary List below the table (Section 3.7) -->
+            <div id="report-at-risk-container" class="hidden" style="margin-top: var(--space-5); border-top: 1px solid var(--color-border); padding-top: var(--space-4);">
+                <h4 style="color: var(--color-danger); margin-bottom: var(--space-3); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> At-Risk Students (Below 75%)
+                </h4>
+                <div class="table-responsive">
+                    <table class="table" style="background: rgba(239, 68, 68, 0.02); border-radius: var(--radius-md);">
+                        <thead>
+                            <tr>
+                                <th scope="col">Roll Number</th>
+                                <th scope="col">Student Name</th>
+                                <th scope="col">Attendance %</th>
+                                <th scope="col">Risk Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-at-risk-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Predictions Table -->
+        <div class="tab-content hidden" id="tab-predictions">
+            <div class="prediction-info-box" style="margin-bottom: var(--space-4);">
+                <p style="margin: 0;"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <b>Prediction model logic:</b> Highlights students who are currently below 75% or whose remaining classes in the semester are insufficient to reach the 75% target threshold. If a student is flagged as "Cannot recover", it means they cannot reach 75% attendance even if they attend all future classes.</p>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Roll Number</th>
+                            <th scope="col">Student Name</th>
+                            <th scope="col">Current %</th>
+                            <th scope="col">Classes Remaining</th>
+                            <th scope="col">Classes Needed for 75%</th>
+                            <th scope="col">Risk Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prediction-table-body">
+                        <!-- Data populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof initTeacherReports === 'function') {
+            initTeacherReports();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Instructor Dashboard{% endblock %}
+
+{% block content %}
+<div class="teacher-dashboard">
+    <!-- Top Row stats -->
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4);">
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-accent), var(--color-info));">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="teacher-subject-count">-</h3>
+                <p class="stat-label">My Subjects</p>
+            </div>
+        </div>
+        
+        <div class="stat-card glass">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-success), var(--color-info));">
+                <i class="fa-solid fa-users" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="teacher-students-count">-</h3>
+                <p class="stat-label">Students I Teach</p>
+            </div>
+        </div>
+
+        <div class="stat-card glass" id="at-risk-stat-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, var(--color-warning), var(--color-danger));">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            </div>
+            <div>
+                <h3 class="stat-number" id="teacher-at-risk-count">-</h3>
+                <p class="stat-label">At-Risk Students</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+        <div class="chart-container glass">
+            <h3>Subject-wise Average Attendance</h3>
+            <div style="position:relative; height:300px;"><canvas id="subjectAvgChart"></canvas></div>
+        </div>
+        
+        <div class="chart-container glass">
+            <h3>Attendance Status Breakdown</h3>
+            <div style="position:relative; height:300px;"><canvas id="statusPieChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="charts-row" style="margin-top: 25px;">
+        <div class="chart-container glass" style="flex: 2;">
+            <h3>Monthly Attendance Trend</h3>
+            <div style="position:relative; height:300px;"><canvas id="monthlyTrendChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Subject Quick Actions -->
+    <div class="section-container glass" style="margin-top: 30px;">
+        <div class="section-header">
+            <h3>My Assigned Classes</h3>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject Code</th>
+                        <th scope="col">Subject Name</th>
+                        <th scope="col">Semester</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="teacher-subjects-table-body">
+                    <tr>
+                        <td colspan="4" class="text-center">Loading assigned subjects...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- At-Risk Students Table (Section 3.5) -->
+    <div class="section-container glass" style="margin-top: 30px;" id="teacher-at-risk-container">
+        <div class="section-header">
+            <h3 style="color: var(--color-danger); margin-bottom: 0;"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> At-Risk Students</h3>
+        </div>
+        <div class="table-wrapper" style="margin-top: var(--space-3);">
+            <table class="data-table" id="teacher-at-risk-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Roll Number</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Attendance %</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="teacher-at-risk-table-body">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Loading at-risk students...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof initTeacherDashboard === 'function') {
+            initTeacherDashboard();
+        }
+    });
+</script>
+{% endblock %}

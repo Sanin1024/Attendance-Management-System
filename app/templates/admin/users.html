@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="user-management-section">
+    <!-- Filters and Action bar -->
+    <div class="action-bar glass">
+        <div class="filters-row">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="user-search" placeholder="Search name or email..." class="form-control">
+            </div>
+            <select id="user-filter-role" class="form-control">
+                <option value="">All Roles</option>
+                <option value="admin">Administrator</option>
+                <option value="teacher">Teacher</option>
+                <option value="student">Student</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <input type="file" id="bulk-import-file" accept=".csv" style="display: none;">
+            <button id="bulk-import-btn" class="btn btn-secondary">
+                <i class="fa-solid fa-file-import"></i> Import Students
+            </button>
+            <button id="add-user-btn" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Add User
+            </button>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="section-container glass" style="margin-top: 20px;">
+        <div class="table-responsive">
+            <table class="table" id="users-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body">
+                    <tr>
+                        <td colspan="7" class="text-center">Loading users...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-container">
+            <span class="pagination-info" id="user-pagination-info">Showing page 1 of 1</span>
+            <div class="pagination-buttons">
+                <button id="user-prev-btn" class="btn btn-secondary btn-sm" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
+                <button id="user-next-btn" class="btn btn-secondary btn-sm" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="user-modal" class="modal hidden">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3 id="user-modal-title">Add New User</h3>
+                <button class="modal-close" id="user-modal-close" aria-label="Close Modal">&times;</button>
+            </div>
+            <form id="user-form">
+                <input type="hidden" id="edit-user-id">
+                
+                <div class="form-group">
+                    <label for="user-name">Full Name</label>
+                    <input type="text" id="user-name" required placeholder="Enter full name" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="user-email">Email Address</label>
+                    <input type="email" id="user-email" required placeholder="Enter college email" class="form-control">
+                </div>
+
+                <div class="form-group" id="password-group">
+                    <label for="user-password">Password</label>
+                    <input type="password" id="user-password" placeholder="At least 8 chars, letter & number" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="user-role">Account Role</label>
+                    <select id="user-role" required class="form-control">
+                        <option value="">Select Role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="user-dept">Department</label>
+                    <select id="user-dept" class="form-control">
+                        <option value="">Select Department (Optional)</option>
+                    </select>
+                </div>
+
+                <!-- Student Specific Section (Shown conditionally) -->
+                <div id="student-only-fields" class="hidden-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="student-roll">Roll Number</label>
+                        <input type="text" id="student-roll" placeholder="e.g. CSE2024001" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-semester">Semester</label>
+                        <input type="number" id="student-semester" min="1" max="8" placeholder="Current semester (1-8)" class="form-control">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="user-modal-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Import Modal with Drag-and-Drop + Preview -->
+    <div id="bulk-import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-import-title">
+        <div class="modal-content glass" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 id="bulk-import-title">Bulk Student Import</h3>
+                <button class="modal-close" id="bulk-import-close" aria-label="Close Modal">&times;</button>
+            </div>
+            
+            <div class="drag-drop-zone" id="csv-drag-drop-zone" tabindex="0" aria-label="CSV Drag and Drop Zone">
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.5rem; color: var(--color-accent); margin-bottom: 10px;" aria-hidden="true"></i>
+                <p style="margin: 0;">Drag and drop your student CSV file here, or <span class="file-picker-trigger" style="color: var(--color-accent); cursor: pointer; text-decoration: underline; font-weight: bold;">browse</span></p>
+                <input type="file" id="drag-drop-file-input" accept=".csv" style="display: none;">
+            </div>
+
+            <!-- Import Preview (Hidden initially) -->
+            <div id="import-preview-section" class="hidden" style="margin-top: 20px;">
+                <h4 style="margin-bottom: 10px; font-size: 1rem;"><i class="fa-solid fa-list-check"></i> File Preview (Parsed Rows)</h4>
+                <div class="table-wrapper" style="max-height: 200px; overflow-y: auto;">
+                    <table class="data-table" id="import-preview-table" style="font-size: 0.8rem;">
+                        <thead>
+                            <tr>
+                                <th scope="col">Roll Number</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody id="import-preview-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer" style="margin-top: 20px;">
+                <button type="button" id="bulk-import-cancel" class="btn btn-secondary">Cancel</button>
+                <button type="button" id="bulk-import-confirm-btn" class="btn btn-primary" disabled>Confirm Import</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof initAdminUsers === 'function') {
+            initAdminUsers();
+        }
+    });
+</script>
+{% endblock %}

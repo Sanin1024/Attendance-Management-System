@@ -1,0 +1,320 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Smart Attendance Manager{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="animation: fadeIn 0.8s ease forwards;">
+    <div class="auth-card glass" style="max-width: 440px; padding: var(--space-6) var(--space-5); border-radius: var(--radius-lg); position: relative;">
+        <div class="auth-logo" style="margin-bottom: var(--space-5);">
+            <i class="fa-solid fa-graduation-cap" style="font-size: 3rem; color: var(--color-accent); text-shadow: 0 0 20px rgba(108, 99, 255, 0.4);" aria-hidden="true"></i>
+            <h1 style="font-size: 1.8rem; font-weight: 700; margin-top: var(--space-2);">Smart Attendance</h1>
+            <p style="color: var(--color-text-secondary); font-size: 0.9rem;">Sign in to your college account</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" style="display: flex; flex-direction: column; gap: var(--space-4);" novalidate>
+            <div class="form-group">
+                <label for="email" class="form-label"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your college email" class="form-control" autofocus autocomplete="username" aria-describedby="email-error">
+                <span id="email-error" class="form-error" role="alert" style="display:none;"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label"><i class="fa-solid fa-lock" aria-hidden="true"></i> Password</label>
+                <div class="password-container" style="position: relative;">
+                    <input type="password" id="password" name="password" required placeholder="Enter password" class="form-control" autocomplete="current-password" aria-describedby="password-error">
+                    <button type="button" id="toggle-login-password" class="toggle-password" aria-label="Show Password" aria-pressed="false" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 1.1rem;">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+                <span id="password-error" class="form-error" role="alert" style="display:none;"></span>
+            </div>
+
+            <div class="form-footer" style="display: flex; justify-content: flex-end; margin-top: -8px;">
+                <a href="#" id="forgot-pwd-link" class="forgot-pwd" style="font-size: 0.85rem; color: var(--color-accent); text-decoration: none;">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn" style="min-height: 44px; font-weight: 600;">
+                <span id="submit-text">Sign In</span> <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+            </button>
+        </form>
+
+        <!-- Forgot Password Form (Hidden initially) -->
+        <form id="forgot-form" class="auth-form hidden" style="display: flex; flex-direction: column; gap: var(--space-4);" novalidate>
+            <p class="form-info" style="font-size: 0.85rem; color: var(--color-text-secondary);">Enter your registered email address and we'll send you an OTP code to reset your password.</p>
+            <div class="form-group">
+                <label for="forgot-email" class="form-label"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email Address</label>
+                <input type="email" id="forgot-email" name="forgot-email" required placeholder="Enter your email" class="form-control" aria-describedby="forgot-email-error">
+                <span id="forgot-email-error" class="form-error" role="alert" style="display:none;"></span>
+            </div>
+
+            <div class="form-actions-row" style="display: flex; gap: var(--space-3); margin-top: var(--space-2);">
+                <button type="button" id="back-to-login-btn" class="btn btn-secondary" style="flex: 1;">Back to Login</button>
+                <button type="submit" id="forgot-submit-btn" class="btn btn-primary" style="flex: 1;">Send OTP</button>
+            </div>
+        </form>
+
+        <!-- Reset Password Form (Hidden initially) -->
+        <form id="reset-form" class="auth-form hidden" style="display: flex; flex-direction: column; gap: var(--space-4);" novalidate>
+            <p class="form-info" style="font-size: 0.85rem; color: var(--color-text-secondary);">Enter the 6-digit OTP code sent to your email and select a new password.</p>
+            <div class="form-group">
+                <label for="reset-otp" class="form-label"><i class="fa-solid fa-key" aria-hidden="true"></i> OTP Code</label>
+                <input type="text" id="reset-otp" name="reset-otp" required placeholder="Enter 6-digit OTP" class="form-control" maxlength="6" pattern="\d{6}" inputmode="numeric" aria-describedby="reset-otp-error">
+                <span id="reset-otp-error" class="form-error" role="alert" style="display:none;"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="reset-password" class="form-label"><i class="fa-solid fa-lock" aria-hidden="true"></i> New Password</label>
+                <div class="password-container" style="position: relative;">
+                    <input type="password" id="reset-password" name="reset-password" required placeholder="At least 8 characters with letters & numbers" class="form-control" aria-describedby="reset-password-error">
+                    <button type="button" id="toggle-reset-password" class="toggle-password" aria-label="Show Password" aria-pressed="false" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 1.1rem;">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+                <span id="reset-password-error" class="form-error" role="alert" style="display:none;"></span>
+            </div>
+
+            <div class="form-actions-row" style="display: flex; gap: var(--space-3); margin-top: var(--space-2);">
+                <button type="button" id="back-to-forgot-btn" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+                <button type="submit" id="reset-submit-btn" class="btn btn-primary" style="flex: 1;">Reset Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const loginForm = document.getElementById('login-form');
+    const forgotForm = document.getElementById('forgot-form');
+    const resetForm = document.getElementById('reset-form');
+
+    const forgotLink = document.getElementById('forgot-pwd-link');
+    const backToLoginBtn = document.getElementById('back-to-login-btn');
+    const backToForgotBtn = document.getElementById('back-to-forgot-btn');
+
+    // Register forms for client-side validation
+    if (typeof setupFormValidation === 'function') {
+        setupFormValidation('login-form');
+        setupFormValidation('forgot-form');
+        setupFormValidation('reset-form');
+    }
+
+    // Password visibility toggle for login
+    const toggleLoginPassword = document.getElementById('toggle-login-password');
+    if (toggleLoginPassword) {
+        toggleLoginPassword.addEventListener('click', (e) => {
+            e.preventDefault();
+            const passwordInput = document.getElementById('password');
+            const isPasswordVisible = passwordInput.type === 'text';
+            passwordInput.type = isPasswordVisible ? 'password' : 'text';
+            toggleLoginPassword.setAttribute('aria-pressed', !isPasswordVisible);
+            toggleLoginPassword.setAttribute('aria-label', isPasswordVisible ? 'Show Password' : 'Hide Password');
+            const icon = toggleLoginPassword.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            }
+        });
+    }
+
+    // Password visibility toggle for reset
+    const toggleResetPassword = document.getElementById('toggle-reset-password');
+    if (toggleResetPassword) {
+        toggleResetPassword.addEventListener('click', (e) => {
+            e.preventDefault();
+            const resetPasswordInput = document.getElementById('reset-password');
+            const isPasswordVisible = resetPasswordInput.type === 'text';
+            resetPasswordInput.type = isPasswordVisible ? 'password' : 'text';
+            toggleResetPassword.setAttribute('aria-pressed', !isPasswordVisible);
+            toggleResetPassword.setAttribute('aria-label', isPasswordVisible ? 'Show Password' : 'Hide Password');
+            const icon = toggleResetPassword.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            }
+        });
+    }
+
+    // Form transitions
+    if (forgotLink) {
+        forgotLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.classList.add('hidden');
+            forgotForm.classList.remove('hidden');
+            const forgotEmailInput = document.getElementById('forgot-email');
+            if (forgotEmailInput) {
+                forgotEmailInput.focus();
+            }
+        });
+    }
+
+    if (backToLoginBtn) {
+        backToLoginBtn.addEventListener('click', () => {
+            forgotForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            document.getElementById('email').focus();
+        });
+    }
+
+    if (backToForgotBtn) {
+        backToForgotBtn.addEventListener('click', () => {
+            resetForm.classList.add('hidden');
+            forgotForm.classList.remove('hidden');
+            document.getElementById('forgot-email').focus();
+        });
+    }
+
+    // Form Submissions with Button Spinners (Section 4.1)
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('email');
+            const pwdInput = document.getElementById('password');
+            if (emailInput.classList.contains('is-invalid') || pwdInput.classList.contains('is-invalid')) {
+                return;
+            }
+
+            const email = emailInput.value.trim();
+            const password = pwdInput.value;
+            const submitBtn = document.getElementById('login-submit-btn');
+            const originalHtml = submitBtn.innerHTML;
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="btn-spinner"></span> Signing In...`;
+                
+                const response = await fetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    // Set cookie jwt token
+                    document.cookie = `access_token_jwt=${data.access_token}; path=/; max-age=${7*24*60*60}`;
+                    
+                    showToast("Login successful!", "success");
+                    setTimeout(() => {
+                        if (data.role === 'admin') {
+                            window.location.href = '/admin/dashboard';
+                        } else if (data.role === 'teacher') {
+                            window.location.href = '/teacher/dashboard';
+                        } else {
+                            window.location.href = '/student/dashboard';
+                        }
+                    }, 800);
+                } else {
+                    showToast(data.msg || "Invalid email or password", "error");
+                }
+            } catch (err) {
+                showToast("Server connection failed", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+            }
+        });
+    }
+
+    if (forgotForm) {
+        forgotForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('forgot-email');
+            if (emailInput.classList.contains('is-invalid')) {
+                return;
+            }
+
+            const email = emailInput.value.trim();
+            const submitBtn = document.getElementById('forgot-submit-btn');
+            const originalHtml = submitBtn.innerHTML;
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="btn-spinner"></span> Sending OTP...`;
+                
+                const response = await fetch('/api/v1/auth/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showToast("OTP code sent to email!", "success");
+                    window.resetEmail = email;
+                    forgotForm.classList.add('hidden');
+                    resetForm.classList.remove('hidden');
+                    const otpInput = document.getElementById('reset-otp');
+                    if (otpInput) otpInput.focus();
+                } else {
+                    showToast(data.msg || "Failed to send OTP", "error");
+                }
+            } catch (err) {
+                showToast("Server connection failed", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+            }
+        });
+    }
+
+    if (resetForm) {
+        resetForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const otpInput = document.getElementById('reset-otp');
+            const pwdInput = document.getElementById('reset-password');
+            if (otpInput.classList.contains('is-invalid') || pwdInput.classList.contains('is-invalid')) {
+                return;
+            }
+
+            const email = window.resetEmail || document.getElementById('forgot-email').value.trim();
+            const otp = otpInput.value.trim();
+            const password = pwdInput.value;
+            const submitBtn = document.getElementById('reset-submit-btn');
+            const originalHtml = submitBtn.innerHTML;
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="btn-spinner"></span> Resetting...`;
+                
+                const response = await fetch('/api/v1/auth/reset-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, otp, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showToast("Password reset successful! Please login.", "success");
+                    resetForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                    loginForm.reset();
+                    document.getElementById('email').focus();
+                } else {
+                    showToast(data.msg || "Failed to reset password", "error");
+                }
+            } catch (err) {
+                showToast("Server connection failed", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

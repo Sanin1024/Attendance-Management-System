@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Subject Management{% endblock %}
+
+{% block content %}
+<div class="subject-management-section">
+    <!-- Action bar -->
+    <div class="action-bar glass">
+        <div class="title-label" style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+            <h3 style="margin: 0;">College Courses & Subjects</h3>
+            <select id="subject-filter-dept" class="form-control" style="min-width: 200px; height: 38px;" aria-label="Filter by Department">
+                <option value="">All Departments</option>
+            </select>
+        </div>
+        <button id="add-subject-btn" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Subject
+        </button>
+    </div>
+
+    <!-- Subjects Table -->
+    <div class="section-container glass" style="margin-top: 20px;">
+        <div class="table-responsive">
+            <table class="table" id="subjects-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject Code</th>
+                        <th scope="col">Subject Name</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Semester</th>
+                        <th scope="col">Total Weeks</th>
+                        <th scope="col">Assigned Instructors</th>
+                        <th scope="col">Timetable Slots</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="subjects-table-body">
+                    <tr>
+                        <td colspan="6" class="text-center">Loading subjects...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Subject Modal -->
+    <div id="subject-modal" class="modal hidden">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3 id="subject-modal-title">Add New Subject</h3>
+                <button class="modal-close" id="subject-modal-close">&times;</button>
+            </div>
+            <form id="subject-form">
+                <div class="form-group">
+                    <label for="sub-code">Subject Code</label>
+                    <input type="text" id="sub-code" required placeholder="e.g. CS-301" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="sub-name">Subject Name</label>
+                    <input type="text" id="sub-name" required placeholder="e.g. Data Structures" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="sub-dept">Department</label>
+                    <select id="sub-dept" required class="form-control">
+                        <option value="">Select Department</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sub-sem">Semester</label>
+                    <input type="number" id="sub-sem" required min="1" max="8" placeholder="Semester (1-8)" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="sub-weeks">Total Course Weeks</label>
+                    <input type="number" id="sub-weeks" required min="1" max="25" value="16" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="sub-teacher">Assign Instructor</label>
+                    <select id="sub-teacher" class="form-control">
+                        <option value="">Select Instructor (Optional)</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="subject-modal-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Timetable Slot Modal -->
+    <div id="timetable-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="timetable-modal-title">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3 id="timetable-modal-title">Add Timetable Slot</h3>
+                <button class="modal-close" id="timetable-modal-close" aria-label="Close Modal">&times;</button>
+            </div>
+            <form id="timetable-form">
+                <input type="hidden" id="timetable-subject-id">
+                
+                <div class="form-group">
+                    <label for="timetable-day">Day of Week</label>
+                    <select id="timetable-day" required class="form-control">
+                        <option value="Mon">Monday</option>
+                        <option value="Tue">Tuesday</option>
+                        <option value="Wed">Wednesday</option>
+                        <option value="Thu">Thursday</option>
+                        <option value="Fri">Friday</option>
+                        <option value="Sat">Saturday</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="timetable-start">Start Time</label>
+                    <input type="time" id="timetable-start" required class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="timetable-end">End Time</label>
+                    <input type="time" id="timetable-end" required class="form-control">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="timetable-modal-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof initAdminSubjects === 'function') {
+            initAdminSubjects();
+        }
+    });
+</script>
+{% endblock %}

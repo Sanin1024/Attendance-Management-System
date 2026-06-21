@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Attendance Manager{% endblock %}</title>
+    <!-- Google Fonts Preconnect & Inter Import (Section 1.2 & 6.4) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Global Loading Spinner -->
+    <div id="loading-spinner" class="loading-overlay hidden" aria-hidden="true">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notifications Container (Section 5.4) -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Confirmation Modal (Section 5.4) -->
+    <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <div class="modal-content glass" tabindex="-1">
+            <h3 id="confirm-title">Confirm Action</h3>
+            <p id="confirm-message">Are you sure you want to proceed?</p>
+            <div class="modal-actions">
+                <button id="confirm-cancel-btn" class="btn btn-secondary">Cancel</button>
+                <button id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Shell Layout -->
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass" id="app-sidebar" style="display: none;" aria-label="Sidebar Navigation">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                <span>Smart Attendance</span>
+            </div>
+            
+            <div class="user-profile-widget">
+                <div class="avatar" id="user-avatar-initials" aria-hidden="true">SA</div>
+                <div class="user-info">
+                    <h4 id="sidebar-user-name">Loading...</h4>
+                    <p id="sidebar-user-role">Role</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+                <!-- Admin Links -->
+                <div class="nav-section" id="nav-section-admin" style="display: none;">
+                    <span class="section-title">Administration</span>
+                    <a href="/admin/dashboard" class="nav-link" id="link-admin-dash">
+                        <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Dashboard
+                    </a>
+                    <a href="/admin/users" class="nav-link" id="link-admin-users">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i> Manage Users
+                    </a>
+                    <a href="/admin/subjects" class="nav-link" id="link-admin-subjects">
+                        <i class="fa-solid fa-book-open" aria-hidden="true"></i> Manage Subjects
+                    </a>
+                </div>
+
+                <!-- Teacher Links -->
+                <div class="nav-section" id="nav-section-teacher" style="display: none;">
+                    <span class="section-title">Instructor Panel</span>
+                    <a href="/teacher/dashboard" class="nav-link" id="link-teacher-dash">
+                        <i class="fa-solid fa-house" aria-hidden="true"></i> Home Dashboard
+                    </a>
+                    <a href="/teacher/reports" class="nav-link" id="link-teacher-reports">
+                        <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Attendance Reports
+                    </a>
+                </div>
+
+                <!-- Student Links -->
+                <div class="nav-section" id="nav-section-student" style="display: none;">
+                    <span class="section-title">Student Portal</span>
+                    <a href="/student/dashboard" class="nav-link" id="link-student-dash">
+                        <i class="fa-solid fa-user-graduate" aria-hidden="true"></i> My Attendance
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-logout" aria-label="Log Out Account">
+                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <header class="top-header" id="app-header" style="display: none;">
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar Menu" aria-expanded="false">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
+                <div class="header-title">
+                    <h2 id="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
+                </div>
+                <div class="header-actions">
+                    <span class="datetime-display" id="header-datetime"></span>
+                </div>
+            </header>
+
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Core App JS Scripts -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
